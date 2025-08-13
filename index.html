@@ -2,24 +2,29 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <title>Contacto</title>
+  <title>Formulario de Contacto Avanzado</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
     body {
       font-family: Arial, sans-serif;
-      background: #f4f6f8;
+      background: linear-gradient(120deg, #0a7, #0cc);
       margin: 0;
       padding: 0;
     }
     form {
       background: #fff;
-      max-width: 500px;
+      max-width: 550px;
       margin: 2rem auto;
       padding: 1.5rem;
       border-radius: 1rem;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
       display: grid;
       gap: 1rem;
+      animation: aparecer 0.6s ease-out;
+    }
+    @keyframes aparecer {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
     }
     h1 {
       text-align: center;
@@ -29,7 +34,7 @@
     label {
       font-weight: bold;
     }
-    input, textarea {
+    input, textarea, select {
       padding: .7rem;
       border: 1px solid #ccc;
       border-radius: .5rem;
@@ -37,7 +42,7 @@
       outline: none;
       transition: border-color 0.3s;
     }
-    input:focus, textarea:focus {
+    input:focus, textarea:focus, select:focus {
       border-color: #0a7;
       box-shadow: 0 0 0 2px rgba(0,170,119,0.2);
     }
@@ -59,6 +64,8 @@
       padding: .8rem;
       border-radius: .5rem;
       font-weight: bold;
+      opacity: 0;
+      transition: opacity 0.5s ease-in-out;
     }
     .error {
       background: #ffd5d5;
@@ -68,56 +75,103 @@
       background: #d5ffd5;
       color: #006600;
     }
+    small {
+      font-size: 0.8rem;
+      color: #555;
+    }
   </style>
 </head>
 <body>
 
   <form id="formContacto" novalidate>
-    <h1>Contáctanos</h1>
+    <h1>📩 Contáctanos</h1>
 
     <label for="nombre">Nombre</label>
     <input id="nombre" name="nombre" placeholder="Tu nombre" required>
 
+    <label for="telefono">Teléfono</label>
+    <input id="telefono" name="telefono" type="tel" placeholder="0999999999" pattern="[0-9]{9,10}" required>
+
     <label for="email">Correo</label>
     <input id="email" name="email" type="email" placeholder="ejemplo@correo.com" required>
 
-    <label for="msg">Mensaje</label>
-    <textarea id="msg" name="mensaje" rows="5" placeholder="Escribe tu mensaje aquí..." required></textarea>
+    <label for="motivo">Motivo</label>
+    <select id="motivo" name="motivo" required>
+      <option value="">Selecciona una opción</option>
+      <option value="soporte">Soporte Técnico</option>
+      <option value="ventas">Consulta de Ventas</option>
+      <option value="otro">Otro</option>
+    </select>
 
-    <button type="submit">Enviar</button>
-    <div id="mensajeRespuesta" class="mensaje" style="display:none;"></div>
+    <label for="msg">Mensaje</label>
+    <textarea id="msg" name="mensaje" rows="5" placeholder="Escribe tu mensaje aquí..." maxlength="300" required></textarea>
+    <small id="contador">0/300 caracteres</small>
+
+    <label>
+      <input type="checkbox" id="acepto" required>
+      Acepto los términos y condiciones
+    </label>
+
+    <div style="display:flex; gap:0.5rem;">
+      <button type="submit">Enviar</button>
+      <button type="reset" style="background:#ccc; color:#000;">Limpiar</button>
+    </div>
+
+    <div id="mensajeRespuesta" class="mensaje"></div>
   </form>
 
   <script>
     const form = document.getElementById('formContacto');
     const mensajeRespuesta = document.getElementById('mensajeRespuesta');
+    const msgInput = document.getElementById('msg');
+    const contador = document.getElementById('contador');
+
+    // Contador de caracteres
+    msgInput.addEventListener('input', () => {
+      contador.textContent = `${msgInput.value.length}/300 caracteres`;
+    });
 
     form.addEventListener('submit', function(e) {
       e.preventDefault();
 
       const nombre = document.getElementById('nombre').value.trim();
+      const telefono = document.getElementById('telefono').value.trim();
       const email = document.getElementById('email').value.trim();
+      const motivo = document.getElementById('motivo').value;
       const mensaje = document.getElementById('msg').value.trim();
+      const acepto = document.getElementById('acepto').checked;
 
-      // Validación simple
-      if (!nombre || !email || !mensaje) {
+      // Validaciones
+      if (!nombre || !telefono || !email || !motivo || !mensaje) {
         mostrarMensaje('Por favor, completa todos los campos.', 'error');
+        return;
+      }
+      if (!/^[0-9]{9,10}$/.test(telefono)) {
+        mostrarMensaje('El teléfono debe tener 9 o 10 dígitos numéricos.', 'error');
         return;
       }
       if (!validarEmail(email)) {
         mostrarMensaje('El correo electrónico no es válido.', 'error');
         return;
       }
+      if (!acepto) {
+        mostrarMensaje('Debes aceptar los términos y condiciones.', 'error');
+        return;
+      }
 
       // Simulación de envío
-      mostrarMensaje('¡Mensaje enviado con éxito!', 'exito');
+      mostrarMensaje('✅ ¡Mensaje enviado con éxito!', 'exito');
       form.reset();
+      contador.textContent = "0/300 caracteres";
     });
 
     function mostrarMensaje(texto, tipo) {
       mensajeRespuesta.textContent = texto;
       mensajeRespuesta.className = `mensaje ${tipo}`;
-      mensajeRespuesta.style.display = 'block';
+      mensajeRespuesta.style.opacity = '1';
+      setTimeout(() => {
+        mensajeRespuesta.style.opacity = '0';
+      }, 4000);
     }
 
     function validarEmail(email) {
